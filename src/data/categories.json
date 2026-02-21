@@ -1,0 +1,7 @@
+[
+  { "id": 1, "name": "Earrings", "image": "earrings.jpg" },
+  { "id": 2, "name": "Necklace", "image": "necklace.jpg" },
+  { "id": 3, "name": "Bangles", "image": "bangles.jpg" },
+  { "id": 4, "name": "Rings", "image": "rings.jpg" },
+  { "id": 5, "name": "Bridal", "image": "bridal.jpg" }
+]

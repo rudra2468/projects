@@ -1,0 +1,42 @@
+src/
+├── App.jsx                 # Root: Router + BottomNav wrapper
+├── main.jsx                # Entry: StrictMode + root render
+├── index.css               # Tailwind + global resets (mobile-first: body {padding-bottom: 70px;})
+├── pages/                  # All e-comm pages
+│   ├── Home.jsx            # Hero banner, featured products, categories grid
+│   ├── Shop.jsx            # Product listing + filters (price, category)
+│   ├── ProductDetail.jsx   # Dynamic /product/:id - gallery, price, add-to-cart
+│   ├── Cart.jsx            # Cart items, qty controls, subtotal, checkout btn
+│   ├── Checkout.jsx        # Address form, payment (mock Razorpay), order summary
+│   ├── Orders.jsx          # Order history list
+│   ├── OrderDetail.jsx     # /orders/:id - status, items
+│   ├── Profile.jsx         # User info, addresses, wishlist tab
+│   ├── Wishlist.jsx        # Saved products
+│   ├── Login.jsx           # Auth form
+│   └── Register.jsx        # Signup form
+│   ├── pages/admin/             
+│   │   ├── Login.jsx           
+│   │   ├── Products.jsx       
+│   │   ├── Orders.jsx          
+│   │   └── AdminOrders.jsx      
+├── components/             # Reusable UI (functional first)
+│   ├── Navbar.jsx          # Top: Logo, search (desktop), cart badge
+│   ├── BottomNav.jsx       # Mobile: Home/Shop/Cart/Profile tabs w/ icons
+│   ├── ProductCard.jsx     # Grid/list item: img, name, price, add-cart
+│   ├── ProductGallery.jsx  # Detail: thumbnails + main img swipe
+│   ├── CartItem.jsx        # Cart row: img, qty +/-, remove
+│   ├── Footer.jsx          # Basic links, contact
+│   └── AdminLayout.jsx
+├── contexts/               # Global state
+│   ├── CartContext.jsx     # Cart items, add/remove/update qty
+│   ├── AuthContext.jsx     # User login/register state
+|   ├── WishlistContext.jsx
+│   ├── ProductsContext.jsx # Products data, filters
+│   └── AdminContext.jsx
+├── data/                   # Mock data (replace w/ API)
+│   ├── products.json       # Array: {id, name, price, imgs[], category, stock}
+│   └── categories.json     # [{id, name: 'Earrings', img}]
+├── hooks/                  # Custom (useFetchProducts later)
+│   └── useLocalStorage.jsx # Persist cart/auth
+└── utils/                  # Helpers
+    └── formatPrice.js      # ₹1,299 style

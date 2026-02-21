@@ -1,0 +1,7 @@
+[
+  {"id":1,"name":"Golden Hoops Earrings","price":499,"category":"Earrings","images":["https://images.unsplash.com/photo-1615796157055-5029e9e34690?w=300&h=300&fit=crop"],"stock":12,"description":"Elegant golden hoops"},
+  {"id":2,"name":"Pearl Necklace Set","price":1299,"category":"Necklace","images":["https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=300&h=300&fit=crop"],"stock":8,"description":"Classic pearl set"},
+  {"id":3,"name":"Statement Bangle","price":899,"category":"Bangles","images":["https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&h=300&fit=crop"],"stock":15,"description":"Bold oxidized bangle"},
+  {"id":4,"name":"Diamond Studs","price":699,"category":"Earrings","images":["https://images.unsplash.com/photo-1571771894821-ce9b6c119488?w=300&h=300&fit=crop"],"stock":20,"description":"Sparkling CZ studs"},
+  {"id":5,"name":"Kundan Necklace","price":1599,"category":"Necklace","images":["https://images.unsplash.com/photo-1625772299848-361d793c9e1b?w=300&h=300&fit=crop"],"stock":6,"description":"Traditional kundan set"}
+]
