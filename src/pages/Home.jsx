@@ -1,16 +1,30 @@
 import { useState, useEffect } from 'react';
 import ProductCard from '../components/ProductCard';
 import { useNavigate } from 'react-router-dom';
+import api from '../api';  // 🔥 LIVE DATA
 
 export default function Home() {
-  const [featuredProducts, setFeaturedProducts] = useState([]);  // ✅ Already correct
+  const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Load from localStorage first, fallback to JSON
-    const saved = localStorage.getItem('airawat-products');
-    const allProducts = saved ? JSON.parse(saved) : [];
-    setFeaturedProducts(allProducts.slice(0, 4)); // First 4 products
+    const fetchFeaturedProducts = async () => {
+      try {
+        setLoading(true);
+        const { data } = await api.getProducts();  // 🔥 MONGODB
+        setFeaturedProducts(data.slice(0, 4));     // Top 4 newest
+      } catch (error) {
+        console.error('API failed, using local:', error);
+        const saved = localStorage.getItem('airawat-products');
+        const allProducts = saved ? JSON.parse(saved) : [];
+        setFeaturedProducts(allProducts.slice(0, 4));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFeaturedProducts();
   }, []);
 
   return (
@@ -22,14 +36,23 @@ export default function Home() {
 
       <section>
         <h2 className="text-xl font-bold mb-4">Featured Products</h2>
-        <div className="grid grid-cols-2 gap-4">
-          {featuredProducts.map((product) => (  // ← CHANGE: featuredProducts NOT products
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-        {featuredProducts.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-gray-500 text-lg">No featured products available</p>
+        {loading ? (
+          <div className="grid grid-cols-2 gap-4">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="animate-pulse bg-gray-200 h-64 rounded-xl"></div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+            {featuredProducts.length === 0 && (
+              <div className="text-center py-12 col-span-2">
+                <p className="text-gray-500 text-lg">No featured products yet</p>
+                <p className="text-sm text-gray-400 mt-2">Add products from Admin panel</p>
+              </div>
+            )}
           </div>
         )}
       </section>

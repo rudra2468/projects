@@ -1,38 +1,61 @@
-import { useState, useEffect } from 'react';  // ← ADD useEffect
+import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
 import { useWishlist } from '../contexts/WishlistContext';
 import { HeartIcon } from '@heroicons/react/24/outline';
+import api from '../api';
 
 export default function ProductDetail() {
   const { id } = useParams();
   const { addToCart } = useCart();
   const { toggleWishlist, wishlist } = useWishlist();
-  const [product, setProduct] = useState(null);  // ← ADD state
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);  // 🔥 ADD
   
   const isInWishlist = wishlist.some(item => item.id === parseInt(id));
 
-  // ← ADD useEffect to load from localStorage
+  // 🔥 ONLY THIS useEffect (DELETE the OLD localStorage one above)
   useEffect(() => {
-    const saved = localStorage.getItem('airawat-products');
-    const allProducts = saved ? JSON.parse(saved) : [];
-    const foundProduct = allProducts.find(p => p.id === parseInt(id));
-    setProduct(foundProduct);
+    const fetchProduct = async () => {
+      try {
+        setLoading(true);
+        const { data } = await api.getProduct(id);  // SINGLE product by ID
+        setProduct(data);
+      } catch (error) {
+        console.error('Product not found:', error);
+        setProduct(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProduct();
   }, [id]);
-
-  if (!product) {
-    return (
-      <div className="p-4 pt-20 text-center">
-        <h1 className="text-2xl font-bold mb-4">Product Not Found</h1>
-        <a href="/shop" className="text-indigo-500 underline">Back to Shop</a>
-      </div>
-    );
-  }
 
   const handleAddToCart = () => {
     addToCart(product);
     alert(`${product.name} added to cart!`);
   };
+
+  if (loading) {
+    return (
+      <div className="p-4 pt-4 max-w-2xl mx-auto">
+        <div className="text-center py-12">
+          <div className="w-12 h-12 border-4 border-indigo-200 border-t-indigo-500 rounded-full animate-spin mx-auto mb-4"></div>
+          <p>Loading product details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div className="p-4 pt-4 max-w-2xl mx-auto">
+        <div className="text-center py-12">
+          <p className="text-gray-500 text-lg">Product not found</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 pt-4 max-w-2xl mx-auto">
@@ -44,11 +67,10 @@ export default function ProductDetail() {
         {/* Product Image with Heart */}
         <div className="relative">
           <img 
-            src={product.images[0]} 
+            src={product.images?.[0] || 'https://via.placeholder.com/400?text=No+Image'} 
             alt={product.name}
             className="w-full h-64 object-cover rounded-lg shadow-md"
           />
-          {/* Heart button top-right */}
           <button 
             onClick={() => toggleWishlist(product)}
             className="absolute top-4 right-4 p-2 bg-white/90 rounded-full shadow-lg hover:bg-white transition-all"

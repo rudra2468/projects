@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import productsData from '../../data/products.json';
 import { useNavigate } from 'react-router-dom';
+import api from "../../api";  
 
 export default function AdminProducts() {
   const [products, setProducts] = useState([]);
@@ -16,18 +17,75 @@ export default function AdminProducts() {
   const [editingId, setEditingId] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
+  // 🔥 API INTEGRATION - Fetch LIVE products
   useEffect(() => {
-    const saved = localStorage.getItem('airawat-products');
-    setProducts(saved ? JSON.parse(saved) : productsData);
+    fetchProducts();
   }, []);
 
-  const saveProducts = (updatedProducts) => {
-    setProducts(updatedProducts);
-    localStorage.setItem('airawat-products', JSON.stringify(updatedProducts));
+  const fetchProducts = async () => {
+    try {
+      setLoading(true);
+      const { data } = await api.getProducts();
+      setProducts(data);
+    } catch (error) {
+      console.error('API failed, using local fallback:', error);
+      const saved = localStorage.getItem('airawat-products');
+      setProducts(saved ? JSON.parse(saved) : productsData);
+    } finally {
+      setLoading(false);
+    }
   };
 
+  // 🔥 SAVE/UPDATE via API (REMOVED localStorage)
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    try {
+      if (editingId) {
+        // UPDATE existing product
+        await api.updateProduct(editingId, {
+          ...formData,
+          id: editingId,
+          price: parseInt(formData.price),
+          stock: parseInt(formData.stock)
+        });
+      } else {
+        // CREATE new product
+        const newProduct = {
+          ...formData,
+          id: Date.now(),
+          price: parseInt(formData.price),
+          stock: parseInt(formData.stock)
+        };
+        await api.createProduct(newProduct);
+      }
+      
+      // Refresh from API
+      await fetchProducts();
+      
+      // Reset form
+      setFormData({
+        id: '',
+        name: '',
+        price: '',
+        category: 'Earrings',
+        stock: '',
+        description: '',
+        images: ['']
+      });
+      setEditingId(null);
+      
+      console.log('✅ Product saved to MongoDB!');
+    } catch (error) {
+      console.error('❌ Save failed:', error);
+      alert('Save failed - Is backend running on localhost:5000?');
+    }
+  };
+
+  // Cloudinary upload (UNCHANGED - Perfect!)
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -56,65 +114,57 @@ export default function AdminProducts() {
     }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (editingId) {
-      const updated = products.map(p => 
-        p.id === editingId ? { ...formData, id: editingId } : p
-      );
-      saveProducts(updated);
-      setEditingId(null);
-    } else {
-      const newProduct = {
-        ...formData,
-        id: Date.now(),
-        price: parseInt(formData.price),
-        stock: parseInt(formData.stock)
-      };
-      saveProducts([newProduct, ...products]);
-    }
-    setFormData({
-      id: '',
-      name: '',
-      price: '',
-      category: 'Earrings',
-      stock: '',
-      description: '',
-      images: ['']
-    });
-  };
-
+  // Edit (UNCHANGED)
   const handleEdit = (product) => {
     setFormData(product);
     setEditingId(product.id);
   };
 
-  const handleDelete = (id) => {
-    if (confirm('Delete this product permanently?')) {
-      saveProducts(products.filter(p => p.id !== id));
+  // 🔥 DELETE via API
+  const handleDelete = async (id) => {
+    if (confirm('Delete this product permanently from database?')) {
+      try {
+        await api.deleteProduct(id);
+        await fetchProducts(); // Refresh from API
+        console.log('✅ Product deleted from MongoDB!');
+      } catch (error) {
+        console.error('❌ Delete failed:', error);
+        alert('Delete failed - Backend error');
+      }
     }
   };
 
   const filteredProducts = products.filter(product =>
-    product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    product.category.toLowerCase().includes(searchTerm.toLowerCase())
+    product.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    product.category?.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-indigo-200 border-t-indigo-500 rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-lg font-semibold text-gray-600">Loading products from database...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
-        {/* Header - Mobile Responsive */}
+        {/* Header */}
         <div className="text-center mb-8 sm:mb-12">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-2 sm:mb-4">
             Manage Products
           </h1>
           <p className="text-sm sm:text-lg lg:text-xl text-gray-600 max-w-md sm:max-w-2xl mx-auto px-4">
-            Add, edit, and manage your imitation jewelry collection
+            LIVE data sync with MongoDB ↔ All pages
           </p>
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-8">
-          {/* Form Column - Full width on mobile */}
+          {/* Form Column */}
           <div className="xl:col-span-2 bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 p-4 sm:p-6 lg:p-8">
             <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
@@ -198,7 +248,7 @@ export default function AdminProducts() {
                 />
               </div>
 
-              {/* IMAGE UPLOAD - Mobile Responsive */}
+              {/* IMAGE UPLOAD */}
               <div className="space-y-4">
                 <label className="block text-sm font-semibold text-gray-900 mb-2">
                   Product Images
@@ -257,12 +307,12 @@ export default function AdminProducts() {
                 disabled={uploading}
                 className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 sm:py-4 px-6 sm:px-8 rounded-2xl sm:rounded-3xl text-lg sm:text-xl font-bold shadow-2xl hover:from-indigo-700 hover:to-purple-700 transform hover:-translate-y-1 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {editingId ? 'Update Product' : 'Add New Product'}
+                {editingId ? '🔄 Update Product' : '➕ Add New Product'}
               </button>
             </form>
           </div>
 
-          {/* Products List - Always visible buttons */}
+          {/* Products List */}
           <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 p-4 sm:p-6 lg:p-8">
             <div className="mb-4 sm:mb-6">
               <input
@@ -277,14 +327,16 @@ export default function AdminProducts() {
             <div className="space-y-3 sm:space-y-4 max-h-80 sm:max-h-96 lg:max-h-[500px] overflow-y-auto">
               {filteredProducts.length === 0 ? (
                 <div className="text-center py-8 sm:py-12 text-gray-500 px-4">
-                  <p className="text-sm sm:text-base">{searchTerm ? 'No products found' : 'No products yet. Add your first product!'}</p>
+                  <p className="text-sm sm:text-base">
+                    {searchTerm ? 'No products found' : 'No products in database. Add your first product!'}
+                  </p>
                 </div>
               ) : (
                 filteredProducts.map((product) => (
                   <div key={product.id} className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-indigo-100 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                       <img
-                        src={product.images[0] || 'https://via.placeholder.com/80?text=No+Image'}
+                        src={product.images?.[0] || 'https://via.placeholder.com/80?text=No+Image'}
                         alt={product.name}
                         className="w-20 h-20 sm:w-16 sm:h-16 lg:w-20 lg:h-20 object-cover rounded-lg sm:rounded-xl shadow-lg flex-shrink-0 mx-auto sm:mx-0"
                       />
@@ -296,7 +348,6 @@ export default function AdminProducts() {
                           <span className="capitalize">{product.category}</span>
                         </div>
                       </div>
-                      {/* EDIT/DELETE BUTTONS - ALWAYS VISIBLE */}
                       <div className="flex gap-2 justify-center sm:justify-end pt-2 sm:pt-0">
                         <button
                           onClick={() => handleEdit(product)}

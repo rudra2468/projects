@@ -1,21 +1,30 @@
-import { useState, useEffect } from 'react';  // ← ADD useEffect
-import ProductCard from '../components/ProductCard';  // ← REMOVE products import
+import { useState, useEffect } from 'react';
+import ProductCard from '../components/ProductCard';
+import api from '../api';  // 🔥 LIVE DATA
 
 export default function Shop() {
-  const [products, setProducts] = useState([]);  // ← ADD state
+  const [products, setProducts] = useState([]);
   const [filterCategory, setFilterCategory] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
 
   const categories = ['all', 'Earrings', 'Necklace', 'Bangles'];
 
-  // ← ADD useEffect to load from localStorage
+  // 🔥 MONGODB LIVE PRODUCTS
   useEffect(() => {
-    const saved = localStorage.getItem('airawat-products');
-    const allProducts = saved ? JSON.parse(saved) : [];
-    setProducts(allProducts);
+    const fetchProducts = async () => {
+      try {
+        const { data } = await api.getProducts();
+        setProducts(data);
+      } catch (error) {
+        console.error('API failed:', error);
+        const saved = localStorage.getItem('airawat-products');
+        setProducts(saved ? JSON.parse(saved) : []);
+      }
+    };
+    fetchProducts();
   }, []);
 
-  const filteredProducts = products.filter(product => {  // ← Change from static import
+  const filteredProducts = products.filter(product => {
     const matchesCategory = filterCategory === 'all' || product.category === filterCategory;
     const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesCategory && matchesSearch;

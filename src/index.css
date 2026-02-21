@@ -1,9 +1,14 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    --royal-bg: 30 50% 96%;  /* Warm cream background */
+  }
+
   body {
-    padding-bottom: 5rem; /* Bottom nav space */
-    background-color: #f9fafb;
+    padding-bottom: 5rem;
+    background-color: hsl(var(--royal-bg));
     color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 }

@@ -23,6 +23,7 @@ import Wishlist from './pages/Wishlist';
 import AdminLogin from './pages/admin/Login';          // ← ADMIN
 import AdminProducts from './pages/admin/Products';    // ← ADMIN
 import AdminOrders from './pages/admin/Orders';        // ← ADMIN (create empty for now)
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
   return (
@@ -37,7 +38,7 @@ function App() {
                   <Navbar />
                   <main className="flex-1 pt-20 md:pt-12 pb-20">
                     <Routes>
-                      {/* CUSTOMER ROUTES */}
+                      {/* CUSTOMER ROUTES - PUBLIC */}
                       <Route path="/" element={<Home />} />
                       <Route path="/shop" element={<Shop />} />
                       <Route path="/product/:id" element={<ProductDetail />} />
@@ -50,18 +51,24 @@ function App() {
                       <Route path="/profile" element={<Profile />} />
                       <Route path="/wishlist" element={<Wishlist />} />
 
-                      {/* ADMIN ROUTES */}
+                      {/* 🔥 ADMIN ROUTES - PROTECTED */}
                       <Route path="/admin" element={<Navigate to="/admin/login" />} />
                       <Route path="/admin/login" element={<AdminLogin />} />
+                      
+                      {/* 🔥 PROTECTED ADMIN PAGES */}
                       <Route path="/admin/products" element={
-                        <AdminLayout>
-                          <AdminProducts />
-                        </AdminLayout>
+                        <ProtectedRoute adminOnly={true}>
+                          <AdminLayout>
+                            <AdminProducts />
+                          </AdminLayout>
+                        </ProtectedRoute>
                       } />
                       <Route path="/admin/orders" element={
-                        <AdminLayout>
-                          <AdminOrders />
-                        </AdminLayout>
+                        <ProtectedRoute adminOnly={true}>
+                          <AdminLayout>
+                            <AdminOrders />
+                          </AdminLayout>
+                        </ProtectedRoute>
                       } />
                     </Routes>
                   </main>
@@ -76,5 +83,4 @@ function App() {
     </AdminProvider>
   );
 }
-
 export default App;

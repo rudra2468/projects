@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { useAdmin } from '../contexts/AdminContext';
+import { useAuth } from '../contexts/AuthContext';  // 🔥 FIXED: useAuth
 import { useNavigate } from 'react-router-dom';
 import { XMarkIcon, Bars3Icon } from '@heroicons/react/24/outline';
 
 export default function AdminLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { isAdminAuthenticated, adminLogout } = useAdmin();
+  const { auth, logout } = useAuth();  // 🔥 FIXED: auth + logout
   const navigate = useNavigate();
 
-  if (!isAdminAuthenticated) {
+  // 🔥 FIXED: Use REAL AuthContext
+  if (!auth.isAuthenticated || auth.user?.role !== 'admin') {
     navigate('/admin/login');
     return null;
   }
@@ -26,7 +27,7 @@ export default function AdminLayout({ children }) {
         <h1 className="text-xl font-bold text-gray-900">Airawat Admin</h1>
         <div className="flex items-center space-x-4">
           <button 
-            onClick={adminLogout}
+            onClick={logout}  // 🔥 FIXED: logout
             className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 text-sm"
           >
             Logout
@@ -38,9 +39,9 @@ export default function AdminLayout({ children }) {
       <div className="hidden lg:flex bg-white shadow-sm border-b p-4 items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Airawat Admin</h1>
         <div className="flex items-center space-x-4">
-          <span className="text-gray-700">Welcome, Admin</span>
+          <span className="text-gray-700">Welcome, {auth.user?.name || 'Admin'}</span>
           <button 
-            onClick={adminLogout}
+            onClick={logout}  // 🔥 FIXED: logout
             className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"
           >
             Logout
@@ -84,7 +85,7 @@ export default function AdminLayout({ children }) {
         </nav>
       </div>
 
-      {/* Main Content */}
+      {/* Main Content - AdminProducts renders here */}
       <main className="lg:ml-64 p-4 md:p-8 lg:pb-8 overflow-auto flex-1">
         {children}
       </main>

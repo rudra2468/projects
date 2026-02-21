@@ -1,15 +1,18 @@
 import { createContext, useContext, useReducer, useEffect } from 'react';
+import api from '../api';  // 🔥 REAL API
 
 const AuthContext = createContext();
 
 const authReducer = (state, action) => {
   switch (action.type) {
-    case 'LOGIN':
+    case 'LOGIN_SUCCESS':
       return { ...state, user: action.payload, isAuthenticated: true };
     case 'LOGOUT':
       return { user: null, isAuthenticated: false };
-    case 'REGISTER':
+    case 'REGISTER_SUCCESS':
       return { ...state, user: action.payload, isAuthenticated: true };
+    case 'AUTH_ERROR':
+      return { ...state, user: null, isAuthenticated: false };
     default:
       return state;
   }
@@ -25,17 +28,34 @@ export function AuthProvider({ children }) {
     localStorage.setItem('airawat-user', JSON.stringify(auth));
   }, [auth]);
 
-  const login = (userData) => {
-    dispatch({ type: 'LOGIN', payload: userData });
+  // 🔥 REAL LOGIN → MongoDB API
+  const login = async (credentials) => {
+    try {
+      const { data } = await api.login(credentials);  // POST /api/auth/login
+      localStorage.setItem('token', data.token);     // Save JWT
+      dispatch({ type: 'LOGIN_SUCCESS', payload: data.user });
+    } catch (error) {
+      dispatch({ type: 'AUTH_ERROR' });
+      throw new Error(error.response?.data?.error || 'Login failed');
+    }
   };
 
-  const register = (userData) => {
-    dispatch({ type: 'REGISTER', payload: userData });
+  // 🔥 REAL REGISTER → MongoDB API
+  const register = async (userData) => {
+    try {
+      const { data } = await api.register(userData);  // POST /api/auth/register
+      localStorage.setItem('token', data.token);      // Save JWT
+      dispatch({ type: 'REGISTER_SUCCESS', payload: data.user });
+    } catch (error) {
+      dispatch({ type: 'AUTH_ERROR' });
+      throw new Error(error.response?.data?.error || 'Registration failed');
+    }
   };
 
   const logout = () => {
     dispatch({ type: 'LOGOUT' });
     localStorage.removeItem('airawat-user');
+    localStorage.removeItem('token');
   };
 
   return (

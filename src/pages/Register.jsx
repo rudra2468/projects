@@ -1,21 +1,23 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import api from '../api';
 
 export default function Register() {
   const [formData, setFormData] = useState({ name: '', email: '', password: '' });
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    register({
-      id: Date.now(),
-      name: formData.name,
-      email: formData.email
-    });
-    navigate('/');
+    try {
+      await register(formData);
+      navigate('/');
+    } catch (error) {
+      alert(error);
+    }
   };
+
 
   return (
     <div className="p-4 pt-20 max-w-md mx-auto">

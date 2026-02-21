@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import api from '../api';
 
 export default function Login() {
   const [formData, setFormData] = useState({ email: '', password: '' });
@@ -8,21 +9,27 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     
-    // Mock login (replace with real API later)
-    setTimeout(() => {
-      login({
-        id: 1,
-        name: 'John Doe',
-        email: formData.email
-      });
+    try {
+      await login(formData);  // Calls REAL API ✓
+      
+      // 🔥 ADD ROLE CHECK + REDIRECT
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      if (user.role === 'admin') {
+        navigate('/admin/products');  // 🔥 Admin → Dashboard
+      } else {
+        navigate('/');               // Customer → Home
+      }
+    } catch (error) {
+      alert(error);
+    } finally {
       setLoading(false);
-      navigate('/');
-    }, 1000);
+    }
   };
+
 
   return (
     <div className="p-4 pt-20 max-w-md mx-auto">
